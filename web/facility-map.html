@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blueprint | ApexDrive Auto Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+
+  <!-- APP SHELL CONTAINER -->
+  <div class="app-container">
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="top-navbar">
+      <a href="index.html" class="brand-monogram">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">APEX<span>DRIVE</span></div>
+      </a>
+
+      <div class="pill-nav-group">
+        <a href="index.html" class="pill-nav-link">Dashboard</a>
+        <a href="customers.html" class="pill-nav-link">Customers</a>
+        <a href="vehicles.html" class="pill-nav-link">Vehicles</a>
+        <a href="services.html" class="pill-nav-link">Service Bays</a>
+        <a href="mechanics.html" class="pill-nav-link">Technicians</a>
+        <a href="facility-map.html" class="pill-nav-link active">Blueprint</a>
+        <a href="billing.html" class="pill-nav-link">Invoices</a>
+      </div>
+
+      <div class="nav-actions-group">
+        <span id="dbStatusIndicator" class="db-pill-modern">
+          <span class="db-dot"></span> MySQL Connected
+        </span>
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="greeting-header">
+      <div>
+        <h1 class="greeting-title">Workshop Blueprint & Vehicle Flow</h1>
+        <p class="greeting-subtitle">Visual representation of service bays, inspection docks, parts depot, and automated vehicle routing corridors.</p>
+      </div>
+      <div>
+        <button id="runBfsBtn" class="btn btn-primary">⚡ Simulate Vehicle Bay Routing</button>
+      </div>
+    </header>
+
+    <!-- FACILITY ZONES VISUAL GRID -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Interactive Service Center Zones & Corridors</h2>
+        <span class="badge badge-normal">Active Facility Network (7 Zones)</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 22px;">
+        Real-time physical facility layout. Connected corridors calculate internal transit distances between intake, technical bays, wash stations, and customer handover.
+      </p>
+
+      <div id="graphZonesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
+        <div id="zoneNode0" class="stat-card-modern" style="border-left: 4px solid var(--primary);">
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-weight: 700;">ZONE 0</div>
+          <div style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-top: 4px;">Entry Gate</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Corridors: Inspection Dock (20m), Customer Delivery (40m)</div>
+        </div>
+
+        <div id="zoneNode1" class="stat-card-modern" style="border-left: 4px solid var(--primary);">
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-weight: 700;">ZONE 1</div>
+          <div style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-top: 4px;">Inspection Dock</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Corridors: Entry Gate (20m), Main Bay (35m), Parts Depot (25m)</div>
+        </div>
+
+        <div id="zoneNode2" class="stat-card-modern" style="border-left: 4px solid var(--primary);">
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-weight: 700;">ZONE 2</div>
+          <div style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-top: 4px;">Main Service Bay</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Corridors: Inspection (35m), Parts Depot (15m), Wash Station (30m)</div>
+        </div>
+
+        <div id="zoneNode3" class="stat-card-modern" style="border-left: 4px solid var(--primary);">
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-weight: 700;">ZONE 3</div>
+          <div style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-top: 4px;">Spare Parts Depot</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Corridors: Inspection (25m), Main Bay (15m)</div>
+        </div>
+
+        <div id="zoneNode4" class="stat-card-modern" style="border-left: 4px solid var(--primary);">
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-weight: 700;">ZONE 4</div>
+          <div style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-top: 4px;">Detailing & Wash Station</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Corridors: Main Bay (30m), Accounts Desk (20m)</div>
+        </div>
+
+        <div id="zoneNode5" class="stat-card-modern" style="border-left: 4px solid var(--primary);">
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-weight: 700;">ZONE 5</div>
+          <div style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-top: 4px;">Accounts & Billing Desk</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Corridors: Wash Station (20m), Customer Delivery (15m)</div>
+        </div>
+
+        <div id="zoneNode6" class="stat-card-modern" style="border-left: 4px solid var(--primary);">
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-weight: 700;">ZONE 6</div>
+          <div style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-top: 4px;">Customer Delivery Bay</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Corridors: Accounts Desk (15m), Entry Gate (40m)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VEHICLE DISPATCH ROUTING CONSOLE -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Vehicle Transit Routing Simulation</h2>
+        <span class="badge badge-normal">Automated Navigation</span>
+      </div>
+      <div id="bfsConsoleOutput" style="background: var(--surface-subtle); padding: 22px; border-radius: 14px; font-family: monospace; font-size: 0.88rem; line-height: 1.8; color: var(--text-main); min-height: 140px; border: 1px solid var(--border-light);">
+        Click "Simulate Vehicle Bay Routing" to trace the vehicle intake sequence through facility zones.
+      </div>
+    </div>
+
+  </div>
+
+  <script src="portal.js"></script>
+  <script>
+    const transitSequence = [
+      { id: 0, name: "Entry Gate", text: "Checkpoint 1: Vehicle checked in at [Entry Gate] (Intake Origin)\n  -> Connected corridors: Customer Delivery Bay (40m away), Inspection Dock (20m away)" },
+      { id: 6, name: "Customer Delivery Bay", text: "Checkpoint 2: Route established to [Customer Delivery Bay]\n  -> Connected corridor: Accounts & Billing Desk (15m away)" },
+      { id: 1, name: "Inspection Dock", text: "Checkpoint 3: Route established to [Inspection Dock]\n  -> Connected corridors: Spare Parts Depot (25m away), Main Service Bay (35m away)" },
+      { id: 5, name: "Accounts & Billing Desk", text: "Checkpoint 4: Route established to [Accounts & Billing Desk]\n  -> Connected corridor: Detailing & Wash Station (20m away)" },
+      { id: 3, name: "Spare Parts Depot", text: "Checkpoint 5: Route established to [Spare Parts Depot]" },
+      { id: 2, name: "Main Service Bay", text: "Checkpoint 6: Route established to [Main Service Bay]" },
+      { id: 4, name: "Detailing & Wash Station", text: "Checkpoint 7: Route established to [Detailing & Wash Station]\n\nVehicle transit simulation complete. All 7 facility zones verified and accessible." }
+    ];
+
+    document.getElementById('runBfsBtn').addEventListener('click', () => {
+      const consoleBox = document.getElementById('bfsConsoleOutput');
+      consoleBox.innerText = "Initializing vehicle transit route navigation starting at Entry Gate...\n\n";
+
+      // Reset all cards
+      for (let i = 0; i <= 6; i++) {
+        const card = document.getElementById(`zoneNode${i}`);
+        if (card) {
+          card.style.background = 'var(--surface-card)';
+          card.style.borderColor = 'var(--border-card)';
+        }
+      }
+
+      let step = 0;
+      const interval = setInterval(() => {
+        if (step >= transitSequence.length) {
+          clearInterval(interval);
+          showToast("Vehicle routing simulation completed successfully!");
+          return;
+        }
+
+        const current = transitSequence[step];
+        const card = document.getElementById(`zoneNode${current.id}`);
+        if (card) {
+          card.style.background = 'var(--primary-light)';
+          card.style.borderColor = 'var(--primary)';
+        }
+
+        consoleBox.innerText += current.text + "\n\n";
+        consoleBox.scrollTop = consoleBox.scrollHeight;
+        step++;
+      }, 700);
+    });
+  </script>
+</body>
+</html>

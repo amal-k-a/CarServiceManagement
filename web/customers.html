@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers | ApexDrive Auto Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+
+  <!-- APP SHELL CONTAINER -->
+  <div class="app-container">
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="top-navbar">
+      <a href="index.html" class="brand-monogram">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">APEX<span>DRIVE</span></div>
+      </a>
+
+      <div class="pill-nav-group">
+        <a href="index.html" class="pill-nav-link">Dashboard</a>
+        <a href="customers.html" class="pill-nav-link active">Customers</a>
+        <a href="vehicles.html" class="pill-nav-link">Vehicles</a>
+        <a href="services.html" class="pill-nav-link">Service Bays</a>
+        <a href="mechanics.html" class="pill-nav-link">Technicians</a>
+        <a href="facility-map.html" class="pill-nav-link">Blueprint</a>
+        <a href="billing.html" class="pill-nav-link">Invoices</a>
+      </div>
+
+      <div class="nav-actions-group">
+        <span id="dbStatusIndicator" class="db-pill-modern">
+          <span class="db-dot"></span> MySQL Connected
+        </span>
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="greeting-header">
+      <div>
+        <h1 class="greeting-title">Client Directory & Accounts</h1>
+        <p class="greeting-subtitle">Maintain client contact details, vehicle ownership, and service history accounts.</p>
+      </div>
+      <div>
+        <button id="openAddCustomerModal" class="btn btn-primary">+ Register Client</button>
+      </div>
+    </header>
+
+    <!-- SEARCH & FILTER -->
+    <div class="search-bar-box">
+      <input type="text" id="customerSearchInput" class="search-input" placeholder="🔍 Search by Client ID, Name, Phone, or Email...">
+      <button id="customerSearchBtn" class="btn btn-outline">Search Directory</button>
+    </div>
+
+    <!-- CUSTOMERS TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Registered Client Accounts (<span id="customerCountBadge">0</span>)</h2>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Client ID</th>
+              <th>Full Name</th>
+              <th>Phone Number</th>
+              <th>Email Address</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="customersTbody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADD CUSTOMER MODAL -->
+  <div id="customerModal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="closeCustomerModal" class="modal-close">✕</button>
+      <h2 style="font-size: 1.4rem; color: var(--text-main); margin-bottom: 6px;">Register Client Account</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">Add client profile to the automotive service center registry.</p>
+
+      <form id="addCustomerForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="custId">Client ID *</label>
+            <input type="text" id="custId" required placeholder="e.g. CUST106" style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label for="custName">Full Name *</label>
+            <input type="text" id="custName" required placeholder="e.g. Vikram Malhotra">
+          </div>
+          <div class="form-group">
+            <label for="custPhone">Phone Number *</label>
+            <input type="tel" id="custPhone" required placeholder="e.g. 9845123456">
+          </div>
+          <div class="form-group">
+            <label for="custEmail">Email Address</label>
+            <input type="email" id="custEmail" placeholder="e.g. vikram@malhotra.com">
+          </div>
+          <div class="form-group full" style="margin-top: 10px;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Save Client Account</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="portal.js"></script>
+  <script>
+    let currentCustomers = [];
+
+    async function loadCustomers() {
+      try {
+        const res = await fetch(`${API_BASE}/api/customers`);
+        currentCustomers = res.ok ? await res.json() : LOCAL_STORE.customers;
+      } catch (e) {
+        currentCustomers = LOCAL_STORE.customers;
+      }
+      renderCustomers(currentCustomers);
+    }
+
+    function renderCustomers(list) {
+      document.getElementById('customerCountBadge').innerText = list.length;
+      const tbody = document.getElementById('customersTbody');
+      tbody.innerHTML = list.map(c => `
+        <tr>
+          <td><strong>${c.customerId}</strong></td>
+          <td>${c.name}</td>
+          <td>${c.phone}</td>
+          <td>${c.email}</td>
+          <td>
+            <a href="vehicles.html?cust=${c.customerId}" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.78rem;">
+              View Vehicles
+            </a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Modal Handlers
+    const modal = document.getElementById('customerModal');
+    document.getElementById('openAddCustomerModal').addEventListener('click', () => { modal.style.display = 'flex'; });
+    document.getElementById('closeCustomerModal').addEventListener('click', () => { modal.style.display = 'none'; });
+
+    // Add Form Submit
+    document.getElementById('addCustomerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newCust = {
+        customerId: document.getElementById('custId').value.trim().toUpperCase(),
+        name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        email: document.getElementById('custEmail').value.trim()
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/customers`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newCust)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast("Client account registered successfully!");
+        } else {
+          showToast(d.error || "Failed to register.", false);
+        }
+      } catch (err) {
+        LOCAL_STORE.customers.push(newCust);
+        showToast("Client account added!");
+      }
+
+      modal.style.display = 'none';
+      document.getElementById('addCustomerForm').reset();
+      loadCustomers();
+    });
+
+    // Search Filter
+    document.getElementById('customerSearchBtn').addEventListener('click', () => {
+      const q = document.getElementById('customerSearchInput').value.trim().toLowerCase();
+      const filtered = currentCustomers.filter(c => {
+        return c.customerId.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.phone.includes(q);
+      });
+      showToast(`Found ${filtered.length} matching client records.`);
+      renderCustomers(filtered);
+    });
+
+    document.getElementById('customerSearchInput').addEventListener('input', (e) => {
+      if (!e.target.value.trim()) renderCustomers(currentCustomers);
+    });
+
+    document.addEventListener('DOMContentLoaded', loadCustomers);
+  </script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | ApexDrive Smart Car Service Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-shell);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-radius: var(--radius-shell);
+      box-shadow: var(--shadow-shell);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 40px 36px 34px 36px;
+    }
+
+    .login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-brand .brand-icon {
+      width: 52px;
+      height: 52px;
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+    }
+
+    .login-brand .brand-text {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .login-form .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 7px;
+    }
+
+    .login-form .form-group input {
+      border: 1px solid var(--border-hover);
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      border-radius: 14px;
+      background: #FFFFFF;
+    }
+
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper input {
+      padding-right: 64px;
+    }
+
+    .toggle-pwd-btn {
+      position: absolute;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .toggle-pwd-btn:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .login-error {
+      display: none;
+      background: var(--coral-pill);
+      color: var(--coral-text);
+      border: 1px solid var(--coral-light);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .login-submit-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 13px 20px;
+      font-size: 0.95rem;
+      border-radius: 14px;
+      margin-top: 4px;
+    }
+
+    .demo-creds-box {
+      margin-top: 24px;
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .demo-creds-title {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .demo-account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+
+    .demo-account-row + .demo-account-row {
+      border-top: 1px dashed var(--border-hover);
+    }
+
+    .quick-fill-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .quick-fill-btn:hover {
+      background: var(--primary-subtle);
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="login-shell">
+    <!-- Brand Header -->
+    <div class="login-brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">APEX<span>DRIVE</span></div>
+      <p class="login-subtitle">Smart Car Service Center &mdash; Staff Sign In</p>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="login-form" autocomplete="off">
+      <div id="loginError" class="login-error" role="alert"></div>
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Enter your username (e.g. admin)"
+          required
+          autofocus
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+          >
+          <button type="button" id="togglePwd" class="toggle-pwd-btn">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" id="loginBtn" class="btn btn-primary login-submit-btn">
+        Sign In to Workshop Portal
+      </button>
+    </form>
+
+    <!-- Demo Credentials Helper -->
+    <div class="demo-creds-box">
+      <div class="demo-creds-title">
+        <span>Demo Accounts</span>
+        <span style="font-weight: 500; font-size: 0.75rem; color: var(--text-dim);">Click to auto-fill</span>
+      </div>
+      <div class="demo-account-row">
+        <span><strong>Admin:</strong> <code>admin</code> / <code>admin123</code></span>
+        <button type="button" class="quick-fill-btn" onclick="fillDemo('admin', 'admin123')">Use</button>
+      </div>
+      <div class="demo-account-row">
+        <span><strong>Advisor:</strong> <code>advisor</code> / <code>advisor123</code></span>
+        <button type="button" class="quick-fill-btn" onclick="fillDemo('advisor', 'advisor123')">Use</button>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      ApexDrive Auto Systems &bull; Data Structures &amp; Algorithms Portal
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = window.location.protocol.startsWith('http') ? '' : 'http://localhost:8080';
+
+    // Redirect straight to dashboard if already logged in
+    if (sessionStorage.getItem('apexUser')) {
+      window.location.href = 'index.html';
+    }
+
+    const FALLBACK_USERS = {
+      admin:   { username: 'admin',   password: 'admin123',   role: 'Workshop Admin',  displayName: 'Admin' },
+      advisor: { username: 'advisor', password: 'advisor123', role: 'Service Advisor', displayName: 'Service Advisor' }
+    };
+
+    const form = document.getElementById('loginForm');
+    const errorBox = document.getElementById('loginError');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const togglePwdBtn = document.getElementById('togglePwd');
+    const loginBtn = document.getElementById('loginBtn');
+
+    togglePwdBtn.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePwdBtn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    function fillDemo(user, pass) {
+      usernameInput.value = user;
+      passwordInput.value = pass;
+      errorBox.style.display = 'none';
+      usernameInput.focus();
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = 'block';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.style.display = 'none';
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        showError('Please enter both username and password.');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          sessionStorage.setItem('apexUser', JSON.stringify({
+            username: data.username,
+            role: data.role,
+            displayName: data.displayName
+          }));
+          window.location.href = 'index.html';
+          return;
+        } else {
+          showError(data.error || 'Invalid username or password.');
+        }
+      } catch (err) {
+        // Offline / file:// fallback authentication
+        const record = FALLBACK_USERS[username.toLowerCase()];
+        if (record && record.password === password) {
+          sessionStorage.setItem('apexUser', JSON.stringify({
+            username: record.username,
+            role: record.role,
+            displayName: record.displayName
+          }));
+          window.location.href = 'index.html';
+          return;
+        } else {
+          showError('Invalid username or password.');
+        }
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In to Workshop Portal';
+      }
+    });
+  </script>
+</body>
+</html>

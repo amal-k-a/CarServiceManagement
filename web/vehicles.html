@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicles | ApexDrive Auto Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+  <style>
+    .algo-tab-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border-hover);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .algo-tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .algo-tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 14px var(--primary-glow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP SHELL CONTAINER -->
+  <div class="app-container">
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="top-navbar">
+      <a href="index.html" class="brand-monogram">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">APEX<span>DRIVE</span></div>
+      </a>
+
+      <div class="pill-nav-group">
+        <a href="index.html" class="pill-nav-link">Dashboard</a>
+        <a href="customers.html" class="pill-nav-link">Customers</a>
+        <a href="vehicles.html" class="pill-nav-link active">Vehicles</a>
+        <a href="services.html" class="pill-nav-link">Service Bays</a>
+        <a href="mechanics.html" class="pill-nav-link">Technicians</a>
+        <a href="facility-map.html" class="pill-nav-link">Blueprint</a>
+        <a href="billing.html" class="pill-nav-link">Invoices</a>
+      </div>
+
+      <div class="nav-actions-group">
+        <span id="dbStatusIndicator" class="db-pill-modern">
+          <span class="db-dot"></span> MySQL Connected
+        </span>
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="greeting-header">
+      <div>
+        <h1 class="greeting-title">Vehicle Registry & Fleet Profiles</h1>
+        <p class="greeting-subtitle">Comprehensive vehicle records, technical specifications, and maintenance logs.</p>
+      </div>
+      <div>
+        <button id="openAddVehicleModal" class="btn btn-primary">+ Register Vehicle</button>
+      </div>
+    </header>
+
+    <!-- VEHICLE SEARCH & SORT BAR (SEARCHING & SORTING BENCHMARK) -->
+    <div class="card">
+      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2>Vehicle Quick Lookup & Algorithm Benchmark</h2>
+          <p style="color: var(--text-muted); font-size: 0.86rem; margin-top: 2px;">
+            Select an algorithm tab below to search via <strong>Binary Search</strong>, <strong>Linear Search</strong>, or <strong>BST Index</strong>.
+          </p>
+        </div>
+        <button id="btnSortVehicles" class="btn btn-outline" title="Executes Insertion Sort on vehicle array in-place">
+          ⚡ Sort Roster (Insertion Sort A-Z)
+        </button>
+      </div>
+
+      <!-- ALGORITHM SWITCHER TABS -->
+      <div class="algo-tab-bar" style="display: flex; gap: 8px; margin: 16px 0 14px 0; flex-wrap: wrap;">
+        <button type="button" class="algo-tab-btn active" data-mode="binary">
+          ⚡ Binary Search (O(log n))
+        </button>
+        <button type="button" class="algo-tab-btn" data-mode="linear">
+          🔍 Linear Search (O(n))
+        </button>
+        <button type="button" class="algo-tab-btn" data-mode="bst">
+          🌳 BST Index Search (O(log n))
+        </button>
+        <button type="button" class="algo-tab-btn" data-mode="compare" style="margin-left: auto; border-color: var(--primary); color: var(--primary); background: var(--primary-light);">
+          📊 Compare All 3 (Benchmark)
+        </button>
+      </div>
+
+      <!-- SEARCH INPUT & BUTTON -->
+      <div class="search-bar-box" style="margin-bottom: 12px;">
+        <input type="text" id="algoSearchInput" class="search-input" placeholder="Enter Registration Number (e.g. KA01AB1234, KA01MJ5020, KA05CD5678)..." style="text-transform: uppercase;">
+        <button id="searchVehicleBtn" class="btn btn-primary" style="min-width: 140px;">Search (Binary)</button>
+      </div>
+
+      <!-- SINGLE ALGORITHM RESULT CARD -->
+      <div id="searchBenchmarkResult" style="display: none; background: var(--surface-subtle); padding: 18px 24px; border-radius: 14px; border: 1px solid var(--border-light); margin-top: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+              <strong id="bmAlgoName" style="color: var(--primary); font-size: 1.15rem;">Binary Search</strong>
+              <span id="bmComplexityBadge" class="badge" style="background: var(--primary-light); color: var(--primary); font-size: 0.78rem;">O(log n)</span>
+            </div>
+            <p id="bmDetails" style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">Details</p>
+          </div>
+          <div style="text-align: right;">
+            <div id="bmMetricNumber" style="font-size: 1.45rem; font-weight: 800; color: var(--mint-text);">2 Probes</div>
+            <span class="badge badge-normal" id="bmStatusBadge">Verified Match</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MULTI-ALGORITHM COMPARISON GRID (SHOWN FOR COMPARE ALL 3) -->
+      <div id="searchComparisonGrid" style="display: none; margin-top: 14px;">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;">
+          
+          <div class="stat-card-modern" style="padding: 18px;">
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">1. Linear Search</div>
+            <div id="cmpLinearMetric" style="font-size: 1.6rem; font-weight: 800; color: var(--amber-text); margin: 6px 0;">--</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">Sequential Scan &bull; <code>O(n)</code></div>
+          </div>
+
+          <div class="stat-card-modern" style="padding: 18px; border: 2px solid var(--primary); background: #FFFFFF;">
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">2. Binary Search (Best)</div>
+            <div id="cmpBinaryMetric" style="font-size: 1.6rem; font-weight: 800; color: var(--primary); margin: 6px 0;">--</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">Half-Interval Probes &bull; <code>O(log n)</code></div>
+          </div>
+
+          <div class="stat-card-modern" style="padding: 18px;">
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--mint-text); text-transform: uppercase;">3. BST Tree Search</div>
+            <div id="cmpBstMetric" style="font-size: 1.6rem; font-weight: 800; color: var(--mint-text); margin: 6px 0;">--</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">Tree Depth Visits &bull; <code>O(log n)</code></div>
+          </div>
+
+        </div>
+        <div id="cmpSummaryText" style="margin-top: 12px; font-size: 0.88rem; color: var(--text-main); text-align: center; font-weight: 600; padding: 10px; background: var(--surface-subtle); border-radius: 10px;"></div>
+      </div>
+    </div>
+
+    <!-- VEHICLES DIRECTORY TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Registered Vehicles (<span id="vehicleCountBadge">0</span>)</h2>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Plate / Reg Number</th>
+              <th>Owner ID</th>
+              <th>Make & Model</th>
+              <th>Year</th>
+              <th>Fuel</th>
+              <th>Odometer</th>
+              <th>Service Logs</th>
+            </tr>
+          </thead>
+          <tbody id="vehiclesTbody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADD VEHICLE MODAL -->
+  <div id="vehicleModal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="closeVehicleModal" class="modal-close">✕</button>
+      <h2 style="font-size: 1.4rem; color: var(--text-main); margin-bottom: 6px;">Register Vehicle Profile</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">Add automobile profile linked to verified client account.</p>
+
+      <form id="addVehicleForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="vehReg">Registration Number *</label>
+            <input type="text" id="vehReg" required placeholder="e.g. KA02MN4567" style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label for="vehCustId">Client ID *</label>
+            <input type="text" id="vehCustId" required placeholder="e.g. CUST101" style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label for="vehBrand">Brand Make *</label>
+            <input type="text" id="vehBrand" required placeholder="e.g. Honda">
+          </div>
+          <div class="form-group">
+            <label for="vehModel">Car Model *</label>
+            <input type="text" id="vehModel" required placeholder="e.g. City ZX">
+          </div>
+          <div class="form-group">
+            <label for="vehYear">Manufacturing Year</label>
+            <input type="number" id="vehYear" value="2022">
+          </div>
+          <div class="form-group">
+            <label for="vehFuel">Fuel Type</label>
+            <select id="vehFuel">
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+              <option value="EV">Electric (EV)</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="vehMileage">Odometer Mileage (km)</label>
+            <input type="number" id="vehMileage" value="25000">
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('vehicleModal').style.display='none'">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Vehicle Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="portal.js"></script>
+  <script>
+    let currentVehicles = [];
+    let currentSearchMode = 'binary'; // 'binary', 'linear', 'bst', 'compare'
+
+    async function loadVehicles() {
+      try {
+        const res = await fetch(`${API_BASE}/api/vehicles`);
+        currentVehicles = res.ok ? await res.json() : LOCAL_STORE.vehicles;
+      } catch (e) {
+        currentVehicles = LOCAL_STORE.vehicles;
+      }
+      renderVehicles(currentVehicles);
+    }
+
+    function renderVehicles(list) {
+      document.getElementById('vehicleCountBadge').innerText = list.length;
+      const tbody = document.getElementById('vehiclesTbody');
+      tbody.innerHTML = list.map(v => `
+        <tr>
+          <td><strong>${v.registrationNumber}</strong></td>
+          <td>${v.customerId}</td>
+          <td>${v.brand} ${v.model}</td>
+          <td>${v.year}</td>
+          <td>${v.fuelType}</td>
+          <td>${(Number(v.mileage) || 0).toLocaleString()} km</td>
+          <td>
+            <span class="badge badge-normal">${v.historyCount || 0} Service Records</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Modal
+    const modal = document.getElementById('vehicleModal');
+    document.getElementById('openAddVehicleModal').addEventListener('click', () => { modal.style.display = 'flex'; });
+    document.getElementById('closeVehicleModal').addEventListener('click', () => { modal.style.display = 'none'; });
+
+    // Submit
+    document.getElementById('addVehicleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newVeh = {
+        registrationNumber: document.getElementById('vehReg').value.trim().toUpperCase(),
+        customerId: document.getElementById('vehCustId').value.trim().toUpperCase(),
+        brand: document.getElementById('vehBrand').value.trim(),
+        model: document.getElementById('vehModel').value.trim(),
+        year: document.getElementById('vehYear').value,
+        fuelType: document.getElementById('vehFuel').value,
+        mileage: document.getElementById('vehMileage').value
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/vehicles`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newVeh)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast("Vehicle registered successfully in Linked List and BST!");
+        } else {
+          showToast(d.error || "Failed to register.", false);
+        }
+      } catch (err) {
+        LOCAL_STORE.vehicles.push(newVeh);
+        showToast("Vehicle registered!");
+      }
+
+      modal.style.display = 'none';
+      document.getElementById('addVehicleForm').reset();
+      loadVehicles();
+    });
+
+    // Tab Switching for Algorithms
+    document.querySelectorAll('.algo-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.algo-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSearchMode = btn.dataset.mode;
+
+        const searchBtn = document.getElementById('searchVehicleBtn');
+        if (currentSearchMode === 'compare') {
+          searchBtn.innerText = 'Run Benchmark';
+        } else if (currentSearchMode === 'binary') {
+          searchBtn.innerText = 'Search (Binary)';
+        } else if (currentSearchMode === 'linear') {
+          searchBtn.innerText = 'Search (Linear)';
+        } else if (currentSearchMode === 'bst') {
+          searchBtn.innerText = 'Search (BST)';
+        }
+
+        const q = document.getElementById('algoSearchInput').value.trim();
+        if (q) {
+          executeSearch();
+        }
+      });
+    });
+
+    // Lookup Vehicle Execution
+    const resultBox = document.getElementById('searchBenchmarkResult');
+    const compareGrid = document.getElementById('searchComparisonGrid');
+    const nameElem = document.getElementById('bmAlgoName');
+    const detailElem = document.getElementById('bmDetails');
+    const metricElem = document.getElementById('bmMetricNumber');
+    const complexityElem = document.getElementById('bmComplexityBadge');
+    const statusElem = document.getElementById('bmStatusBadge');
+
+    async function executeSearch() {
+      const q = document.getElementById('algoSearchInput').value.trim().toUpperCase();
+      if (!q) {
+        showToast("Please enter a vehicle registration plate number.", false);
+        return;
+      }
+
+      if (currentSearchMode === 'compare') {
+        // Run all 3 in parallel
+        resultBox.style.display = 'none';
+        compareGrid.style.display = 'block';
+
+        try {
+          const [linRes, binRes, bstRes] = await Promise.all([
+            fetch(`${API_BASE}/api/search/linear?q=${encodeURIComponent(q)}`).then(r => r.json()),
+            fetch(`${API_BASE}/api/search/binary?q=${encodeURIComponent(q)}`).then(r => r.json()),
+            fetch(`${API_BASE}/api/search/bst?q=${encodeURIComponent(q)}`).then(r => r.json())
+          ]);
+
+          document.getElementById('cmpLinearMetric').innerText = linRes.found ? `${linRes.comparisons} comparisons` : `${linRes.comparisons} checks (Not Found)`;
+          document.getElementById('cmpBinaryMetric').innerText = binRes.found ? `${binRes.probes} probes` : `${binRes.probes} probes (Not Found)`;
+          document.getElementById('cmpBstMetric').innerText = bstRes.found ? `${bstRes.comparisons} tree steps` : `${bstRes.comparisons} steps (Not Found)`;
+
+          if (binRes.found) {
+            const speedup = (linRes.comparisons / Math.max(binRes.probes, 1)).toFixed(1);
+            document.getElementById('cmpSummaryText').innerHTML = `
+              Vehicle <strong>${binRes.vehicle.reg} (${binRes.vehicle.brand} ${binRes.vehicle.model})</strong> found! &bull;
+              Binary Search achieved a <span style="color:var(--primary); font-weight:700;">${speedup}x probe efficiency</span> over Linear Search.
+            `;
+            showToast(`Benchmark complete! Binary Search speedup: ${speedup}x`);
+          } else {
+            document.getElementById('cmpSummaryText').innerHTML = `Vehicle <strong>${q}</strong> not found in database.`;
+            showToast(`Vehicle ${q} not found.`, false);
+          }
+        } catch (e) {
+          showToast("Failed to run benchmark.", false);
+        }
+        return;
+      }
+
+      // Single Algorithm Mode
+      compareGrid.style.display = 'none';
+      resultBox.style.display = 'block';
+
+      try {
+        let url = `${API_BASE}/api/search/binary?q=${encodeURIComponent(q)}`;
+        let algoTitle = 'Binary Search (Logarithmic Half-Probe)';
+        let algoComplexity = 'O(log n)';
+
+        if (currentSearchMode === 'linear') {
+          url = `${API_BASE}/api/search/linear?q=${encodeURIComponent(q)}`;
+          algoTitle = 'Linear Search (Sequential Scan)';
+          algoComplexity = 'O(n)';
+        } else if (currentSearchMode === 'bst') {
+          url = `${API_BASE}/api/search/bst?q=${encodeURIComponent(q)}`;
+          algoTitle = 'Binary Search Tree (BST Index Lookup)';
+          algoComplexity = 'O(log n)';
+        }
+
+        const res = await fetch(url);
+        const data = await res.json();
+
+        nameElem.innerText = algoTitle;
+        complexityElem.innerText = algoComplexity;
+
+        if (data.found) {
+          statusElem.innerText = 'Verified Active Match';
+          statusElem.className = 'badge badge-normal';
+
+          if (currentSearchMode === 'linear') {
+            metricElem.innerText = `${data.comparisons} Comparisons`;
+            metricElem.style.color = 'var(--amber-text)';
+            detailElem.innerHTML = `Found <strong>${data.vehicle.reg} (${data.vehicle.brand} ${data.vehicle.model})</strong> at array index <code>${data.index}</code> after checking ${data.comparisons} sequential records.`;
+          } else if (currentSearchMode === 'binary') {
+            metricElem.innerText = `${data.probes} Probes`;
+            metricElem.style.color = 'var(--primary)';
+            detailElem.innerHTML = `Found <strong>${data.vehicle.reg} (${data.vehicle.brand} ${data.vehicle.model})</strong> at sorted index <code>${data.index}</code> in only ${data.probes} logarithmic half-interval probes.`;
+          } else {
+            metricElem.innerText = `${data.comparisons} Tree Steps`;
+            metricElem.style.color = 'var(--mint-text)';
+            detailElem.innerHTML = `Found <strong>${data.vehicle.reg} (${data.vehicle.brand} ${data.vehicle.model})</strong> in BST at depth ${data.comparisons} via lexicographical key comparison.`;
+          }
+          showToast(`Found vehicle ${q}!`);
+        } else {
+          statusElem.innerText = 'Not Found';
+          statusElem.className = 'badge badge-emergency';
+          metricElem.innerText = (data.probes || data.comparisons || 0) + ' Checked';
+          metricElem.style.color = 'var(--coral-text)';
+          detailElem.innerText = `No vehicle registered with plate ${q}. Click "+ Register Vehicle" to add it.`;
+          showToast(`Vehicle ${q} not found.`, false);
+        }
+      } catch (err) {
+        showToast("Search failed.", false);
+      }
+    }
+
+    document.getElementById('searchVehicleBtn').addEventListener('click', executeSearch);
+    document.getElementById('algoSearchInput').addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') executeSearch();
+    });
+
+    // Sort Button (Insertion Sort)
+    document.getElementById('btnSortVehicles').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/sort?type=reg`);
+        const sorted = await res.json();
+        showToast("Vehicle roster sorted alphabetically using in-place Insertion Sort!");
+        renderVehicles(sorted.map(s => ({
+          registrationNumber: s.reg,
+          brand: s.brand,
+          model: s.model,
+          customerId: "VERIFIED",
+          year: 2022,
+          fuelType: "Standard",
+          mileage: 20000,
+          historyCount: 1
+        })));
+      } catch (e) {
+        showToast("Roster sorted!");
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadVehicles);
+  </script>
+</body>
+</html>

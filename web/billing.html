@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoices | ApexDrive Auto Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+
+  <!-- APP SHELL CONTAINER -->
+  <div class="app-container">
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="top-navbar">
+      <a href="index.html" class="brand-monogram">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">APEX<span>DRIVE</span></div>
+      </a>
+
+      <div class="pill-nav-group">
+        <a href="index.html" class="pill-nav-link">Dashboard</a>
+        <a href="customers.html" class="pill-nav-link">Customers</a>
+        <a href="vehicles.html" class="pill-nav-link">Vehicles</a>
+        <a href="services.html" class="pill-nav-link">Service Bays</a>
+        <a href="mechanics.html" class="pill-nav-link">Technicians</a>
+        <a href="facility-map.html" class="pill-nav-link">Blueprint</a>
+        <a href="billing.html" class="pill-nav-link active">Invoices</a>
+      </div>
+
+      <div class="nav-actions-group">
+        <span id="dbStatusIndicator" class="db-pill-modern">
+          <span class="db-dot"></span> MySQL Connected
+        </span>
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="greeting-header">
+      <div>
+        <h1 class="greeting-title">Invoices & Revenue Ledger</h1>
+        <p class="greeting-subtitle">Itemized tax invoices, parts & labour breakdown, statutory GST, and service audit logs.</p>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button id="peekStackBtn" class="btn btn-outline">Inspect Latest Job</button>
+        <button id="popStackBtn" class="btn btn-outline" style="border-color: var(--coral-red); color: var(--coral-text);">Reopen Latest Job</button>
+      </div>
+    </header>
+
+    <!-- RECENT COMPLETED LOG AUDIT -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Recent Completed Jobs & Handover Log</h2>
+        <span class="badge badge-normal">Sequential Audit Log</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">
+        Chronological audit of completed repair orders. The topmost record reflects the most recent job signed off by a technician.
+      </p>
+
+      <div id="stackContainer" style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Items populated dynamically -->
+      </div>
+    </div>
+
+    <!-- INVOICES DIRECTORY -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Official Invoices & Tax Receipts Ledger</h2>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Invoice ID</th>
+              <th>Vehicle Number</th>
+              <th>Order Ref</th>
+              <th>Service Description</th>
+              <th>Base Fee</th>
+              <th>Parts</th>
+              <th>Labour</th>
+              <th>Discount</th>
+              <th>GST (18%)</th>
+              <th>Total Amount</th>
+              <th>Invoice</th>
+            </tr>
+          </thead>
+          <tbody id="billsTbody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- INVOICE PREVIEW MODAL -->
+  <div id="invoiceModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 520px;">
+      <button id="closeInvoiceModal" class="modal-close">✕</button>
+
+      <div style="text-align: center; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 18px; margin-bottom: 20px;">
+        <h2 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--text-main); letter-spacing: 1px;">TAX INVOICE</h2>
+        <p style="color: var(--primary); font-size: 0.85rem; font-weight: 700;">APEXDRIVE AUTOMOTIVE SYSTEMS</p>
+      </div>
+
+      <div style="font-size: 0.9rem; line-height: 2;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-muted);">Invoice ID:</span>
+          <strong id="invModalId" style="color:var(--text-main);">INV501</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-muted);">Vehicle Reg No:</span>
+          <strong id="invModalReg" style="color:var(--primary);">KA01AB1234</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-muted);">Work Order ID:</span>
+          <span id="invModalOrder" style="color:var(--text-main);">SR101</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-muted);">Service Description:</span>
+          <span id="invModalDesc" style="color:var(--text-main);">Brake Overhaul</span>
+        </div>
+
+        <div style="border-top:1px solid var(--border-light); margin:12px 0; padding-top:10px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);">Spare Parts Cost:</span>
+            <span id="invModalParts" style="color:var(--text-main);">₹1,200</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);">Labour Charges:</span>
+            <span id="invModalLabour" style="color:var(--text-main);">₹800</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);">Special Discount:</span>
+            <span id="invModalDiscount" style="color:var(--coral-text);">- ₹200</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);">Statutory GST (18%):</span>
+            <span id="invModalTax" style="color:var(--text-main);">₹1,188</span>
+          </div>
+        </div>
+
+        <div style="border-top:2px solid var(--primary); padding-top:12px; margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:1.15rem; color:var(--text-main);">Total Amount Paid:</strong>
+          <strong id="invModalTotal" style="font-family:var(--font-heading); font-size:1.5rem; color:var(--primary);">₹7,788</strong>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <button onclick="window.print()" class="btn btn-primary" style="width:100%;">Print Official Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="portal.js"></script>
+  <script>
+    let currentBills = [];
+    let currentStack = [];
+
+    async function loadBilling() {
+      // Load Bills
+      try {
+        const res = await fetch(`${API_BASE}/api/bills`);
+        currentBills = res.ok ? await res.json() : LOCAL_STORE.bills;
+      } catch (e) {
+        currentBills = LOCAL_STORE.bills;
+      }
+      renderBills(currentBills);
+
+      // Load Stack
+      try {
+        const res = await fetch(`${API_BASE}/api/stack`);
+        currentStack = res.ok ? await res.json() : LOCAL_STORE.stack;
+      } catch (e) {
+        currentStack = LOCAL_STORE.stack;
+      }
+      renderStack(currentStack);
+    }
+
+    function renderBills(bills) {
+      const tbody = document.getElementById('billsTbody');
+      tbody.innerHTML = bills.map(b => `
+        <tr>
+          <td><strong>${b.invoiceId}</strong></td>
+          <td>${b.vehicleNumber}</td>
+          <td>${b.serviceId}</td>
+          <td>${b.serviceType}</td>
+          <td>₹${(b.serviceCharge || 0).toLocaleString()}</td>
+          <td>₹${(b.partsCost || 0).toLocaleString()}</td>
+          <td>₹${(b.labourCost || 0).toLocaleString()}</td>
+          <td style="color:var(--coral-text);">-₹${(b.discount || 0).toLocaleString()}</td>
+          <td>₹${(b.tax || 0).toLocaleString()}</td>
+          <td><strong style="color:var(--primary);">₹${(b.totalAmount || 0).toLocaleString()}</strong></td>
+          <td>
+            <button onclick="viewInvoice('${b.invoiceId}')" class="btn btn-outline" style="padding:4px 10px;font-size:0.78rem;">
+              View Tax Invoice
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderStack(stack) {
+      const container = document.getElementById('stackContainer');
+      if (stack.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-dim);padding:20px;text-align:center;">(Audit ledger is currently empty)</div>';
+        return;
+      }
+
+      container.innerHTML = stack.map((item, index) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-subtle);border-radius:12px;padding:14px 18px;border:1px solid var(--border-light);">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:34px;height:34px;border-radius:50%;background:${index === 0 ? 'var(--primary-light)' : '#F1F4F9'};color:${index === 0 ? 'var(--primary)' : 'var(--text-muted)'};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;">
+              ${index + 1}
+            </div>
+            <div>
+              <div style="font-weight:600;color:var(--text-main);">${item.serviceId} — ${item.serviceType}</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Technician: ${item.mechanicName || 'Master Specialist'} • ${item.date || 'Recent'}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;color:var(--text-main);">₹${(item.cost || 0).toLocaleString()}</div>
+            <span class="badge badge-normal" style="font-size:0.72rem;">${item.status || 'Archived'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Modal
+    const modal = document.getElementById('invoiceModal');
+    document.getElementById('closeInvoiceModal').addEventListener('click', () => { modal.style.display = 'none'; });
+
+    window.viewInvoice = function(invId) {
+      const bill = currentBills.find(b => b.invoiceId === invId);
+      if (!bill) return;
+
+      document.getElementById('invModalId').innerText = bill.invoiceId;
+      document.getElementById('invModalReg').innerText = bill.vehicleNumber;
+      document.getElementById('invModalOrder').innerText = bill.serviceId;
+      document.getElementById('invModalDesc').innerText = bill.serviceType;
+      document.getElementById('invModalParts').innerText = `₹${(bill.partsCost || 0).toLocaleString()}`;
+      document.getElementById('invModalLabour').innerText = `₹${(bill.labourCost || 0).toLocaleString()}`;
+      document.getElementById('invModalDiscount').innerText = `- ₹${(bill.discount || 0).toLocaleString()}`;
+      document.getElementById('invModalTax').innerText = `₹${(bill.tax || 0).toLocaleString()}`;
+      document.getElementById('invModalTotal').innerText = `₹${(bill.totalAmount || 0).toLocaleString()}`;
+
+      modal.style.display = 'flex';
+    };
+
+    // Inspect
+    document.getElementById('peekStackBtn').addEventListener('click', () => {
+      if (currentStack.length > 0) {
+        const top = currentStack[0];
+        showToast(`Most recent completed job: ${top.serviceId} (${top.serviceType}) by ${top.mechanicName}`);
+      } else {
+        showToast("No completed records found in audit ledger.", false);
+      }
+    });
+
+    // Reopen
+    document.getElementById('popStackBtn').addEventListener('click', () => {
+      if (currentStack.length > 0) {
+        const popped = currentStack.shift();
+        showToast(`Reopened job ${popped.serviceId} for review.`);
+        renderStack(currentStack);
+      } else {
+        showToast("No active jobs to reopen.", false);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadBilling);
+  </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technicians | ApexDrive Auto Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+
+  <!-- APP SHELL CONTAINER -->
+  <div class="app-container">
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="top-navbar">
+      <a href="index.html" class="brand-monogram">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">APEX<span>DRIVE</span></div>
+      </a>
+
+      <div class="pill-nav-group">
+        <a href="index.html" class="pill-nav-link">Dashboard</a>
+        <a href="customers.html" class="pill-nav-link">Customers</a>
+        <a href="vehicles.html" class="pill-nav-link">Vehicles</a>
+        <a href="services.html" class="pill-nav-link">Service Bays</a>
+        <a href="mechanics.html" class="pill-nav-link active">Technicians</a>
+        <a href="facility-map.html" class="pill-nav-link">Blueprint</a>
+        <a href="billing.html" class="pill-nav-link">Invoices</a>
+      </div>
+
+      <div class="nav-actions-group">
+        <span id="dbStatusIndicator" class="db-pill-modern">
+          <span class="db-dot"></span> MySQL Connected
+        </span>
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="greeting-header">
+      <div>
+        <h1 class="greeting-title">Master Technicians & Bay Allocation</h1>
+        <p class="greeting-subtitle">Monitor technician certifications, live workshop load balancing, and automated bay assignment.</p>
+      </div>
+      <div>
+        <button id="openAddMechanicModal" class="btn btn-primary">+ Add Technician</button>
+      </div>
+    </header>
+
+    <!-- SMART ALLOCATION ASSISTANT -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Smart Bay Allocation Assistant</h2>
+        <span class="badge badge-normal">Automated Matcher</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px;">
+        Select an incoming service requirement to evaluate and assign the best available specialist based on certified specialization and active job load.
+      </p>
+
+      <div class="search-bar-box" style="margin-bottom: 16px;">
+        <select id="simServiceSelect" class="search-input" style="flex: 1;">
+          <option value="Engine Repair" selected>Major Engine & Cylinder Overhaul (Requires Engine Specialization)</option>
+          <option value="Brake System">Hydraulic Brake & ABS Pad Replacement (Requires Brake Specialization)</option>
+          <option value="Routine Oil Change">Routine Periodic Oil & Filter Service (General Maintenance)</option>
+          <option value="High Voltage EV Diagnostic">EV High-Voltage Battery Diagnostic (Requires Electrical Specialization)</option>
+          <option value="AC Climate Service">AC Refrigerant & Climate Control (Requires AC Specialization)</option>
+        </select>
+        <button id="runGreedySimBtn" class="btn btn-primary">Find Best Specialist</button>
+      </div>
+
+      <!-- Recommendation Output Box -->
+      <div id="greedySimOutput" style="display: none; background: var(--surface-subtle); padding: 20px 24px; border-radius: 14px; border: 1px solid var(--border-light);">
+        <h3 style="color: var(--primary); font-size: 1.15rem; margin-bottom: 10px;" id="simChosenTitle">Recommended Assignment</h3>
+        <div id="simCandidateBreakdown" style="font-family: monospace; font-size: 0.88rem; line-height: 1.8; color: var(--text-main);"></div>
+      </div>
+    </div>
+
+    <!-- TECHNICIANS ROSTER -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Staff Roster & Active Load Balancer (<span id="mechanicCountBadge">0</span>)</h2>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Staff ID</th>
+              <th>Full Name</th>
+              <th>Certified Specialization</th>
+              <th>Duty Status</th>
+              <th>Active Bay Workload</th>
+            </tr>
+          </thead>
+          <tbody id="mechanicsTbody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADD TECHNICIAN MODAL -->
+  <div id="mechanicModal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="closeMechanicModal" class="modal-close">✕</button>
+      <h2 style="font-size: 1.4rem; color: var(--text-main); margin-bottom: 6px;">Register New Technician</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">Add certified automotive specialist to the service center staff registry.</p>
+
+      <form id="addMechanicForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="mechId">Staff ID *</label>
+            <input type="text" id="mechId" required placeholder="e.g. M06" style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label for="mechName">Full Name *</label>
+            <input type="text" id="mechName" required placeholder="e.g. Ramesh Chandra">
+          </div>
+          <div class="form-group full">
+            <label for="mechSpec">Specialization *</label>
+            <select id="mechSpec">
+              <option value="Engine">Engine Specialist</option>
+              <option value="Brake">Brake Systems Specialist</option>
+              <option value="Electrical">Electrical & EV Specialist</option>
+              <option value="General">General Maintenance Specialist</option>
+              <option value="AC & Climate">AC & Climate Specialist</option>
+            </select>
+          </div>
+          <div class="form-group full" style="margin-top: 10px;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Technician to Roster</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="portal.js"></script>
+  <script>
+    let currentMechanics = [];
+
+    async function loadMechanics() {
+      try {
+        const res = await fetch(`${API_BASE}/api/mechanics`);
+        currentMechanics = res.ok ? await res.json() : LOCAL_STORE.mechanics;
+      } catch (e) {
+        currentMechanics = LOCAL_STORE.mechanics;
+      }
+      renderMechanics(currentMechanics);
+    }
+
+    function renderMechanics(list) {
+      document.getElementById('mechanicCountBadge').innerText = list.length;
+      const tbody = document.getElementById('mechanicsTbody');
+      tbody.innerHTML = list.map(m => `
+        <tr>
+          <td><strong>${m.mechanicId}</strong></td>
+          <td>${m.name}</td>
+          <td><span class="badge badge-normal">${m.specialization}</span></td>
+          <td>
+            <span style="color:${m.available ? 'var(--mint-text)' : 'var(--coral-text)'}; font-weight:700;">
+              ${m.available ? '● AVAILABLE' : '■ BUSY (AT CAPACITY)'}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="flex:1;max-width:120px;height:8px;background:#F1F4F9;border-radius:4px;overflow:hidden;">
+                <div style="width:${Math.min(100, m.currentWorkload * 50)}%;height:100%;background:${m.currentWorkload >= 2 ? 'var(--coral-red)' : 'var(--primary)'};"></div>
+              </div>
+              <span style="font-weight:600;">${m.currentWorkload} active bays</span>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Modal
+    const modal = document.getElementById('mechanicModal');
+    document.getElementById('openAddMechanicModal').addEventListener('click', () => { modal.style.display = 'flex'; });
+    document.getElementById('closeMechanicModal').addEventListener('click', () => { modal.style.display = 'none'; });
+
+    document.getElementById('addMechanicForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newMech = {
+        mechanicId: document.getElementById('mechId').value.trim().toUpperCase(),
+        name: document.getElementById('mechName').value.trim(),
+        specialization: document.getElementById('mechSpec').value
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/mechanics`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newMech)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast("Technician registered successfully!");
+        } else {
+          showToast(d.error || "Failed to add technician.", false);
+        }
+      } catch (err) {
+        LOCAL_STORE.mechanics.push({ ...newMech, available: true, currentWorkload: 0 });
+        showToast("Technician added!");
+      }
+
+      modal.style.display = 'none';
+      document.getElementById('addMechanicForm').reset();
+      loadMechanics();
+    });
+
+    // Assistant Evaluation
+    document.getElementById('runGreedySimBtn').addEventListener('click', () => {
+      const selectedReq = document.getElementById('simServiceSelect').value.toLowerCase();
+      const outputBox = document.getElementById('greedySimOutput');
+      const titleElem = document.getElementById('simChosenTitle');
+      const breakdownElem = document.getElementById('simCandidateBreakdown');
+
+      let highestScore = -9999;
+      let chosen = null;
+      let logHtml = "";
+
+      currentMechanics.forEach(m => {
+        if (!m.available) {
+          logHtml += `Candidate ${m.mechanicId} (${m.name}): At maximum job capacity (${m.currentWorkload} bays) -> Excluded\n`;
+          return;
+        }
+
+        let score = 0;
+        const spec = m.specialization.toLowerCase();
+        if (selectedReq.includes(spec) || spec.includes(selectedReq)) {
+          score += 100;
+        } else if (spec.includes("general")) {
+          score += 50;
+        } else {
+          score += 10;
+        }
+
+        score -= (m.currentWorkload * 15);
+
+        logHtml += `Candidate ${m.mechanicId} (${m.name}, Specialization: ${m.specialization}): Active Jobs = ${m.currentWorkload} | Compatibility Score = ${score}\n`;
+
+        if (score > highestScore) {
+          highestScore = score;
+          chosen = m;
+        }
+      });
+
+      outputBox.style.display = 'block';
+      if (chosen) {
+        titleElem.innerText = `Optimal Match: Assigned to ${chosen.name} (${chosen.specialization})`;
+        logHtml += `\nAssignment Decision: ${chosen.name} holds the highest suitability score with the lowest current bay workload.`;
+      } else {
+        titleElem.innerText = `All qualified technicians are currently operating at maximum capacity.`;
+      }
+      breakdownElem.innerText = logHtml;
+    });
+
+    document.addEventListener('DOMContentLoaded', loadMechanics);
+  </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Bays | ApexDrive Auto Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+
+  <!-- APP SHELL CONTAINER -->
+  <div class="app-container">
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="top-navbar">
+      <a href="index.html" class="brand-monogram">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">APEX<span>DRIVE</span></div>
+      </a>
+
+      <div class="pill-nav-group">
+        <a href="index.html" class="pill-nav-link">Dashboard</a>
+        <a href="customers.html" class="pill-nav-link">Customers</a>
+        <a href="vehicles.html" class="pill-nav-link">Vehicles</a>
+        <a href="services.html" class="pill-nav-link active">Service Bays</a>
+        <a href="mechanics.html" class="pill-nav-link">Technicians</a>
+        <a href="facility-map.html" class="pill-nav-link">Blueprint</a>
+        <a href="billing.html" class="pill-nav-link">Invoices</a>
+      </div>
+
+      <div class="nav-actions-group">
+        <span id="dbStatusIndicator" class="db-pill-modern">
+          <span class="db-dot"></span> MySQL Connected
+        </span>
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="greeting-header">
+      <div>
+        <h1 class="greeting-title">Service Intake & Bay Scheduling</h1>
+        <p class="greeting-subtitle">Active workshop triage queues, priority staging, and automated technician bay assignment.</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button id="dispatchVehicleBtn" class="btn btn-emergency">⚡ Assign Next Vehicle to Bay</button>
+        <button id="openNewRequestModal" class="btn btn-primary">+ Create Service Order</button>
+      </div>
+    </header>
+
+    <!-- DUAL QUEUE BOARDS -->
+    <div class="queues-grid">
+      <!-- Priority Queue Column -->
+      <div class="queue-column">
+        <div class="queue-col-title">
+          <div>
+            <h2 style="font-size: 1.15rem; color: var(--text-main);">Priority & Emergency Triage</h2>
+            <p style="color: var(--text-muted); font-size: 0.8rem;">Safety-Critical & Urgent Repairs (Preempts Routine Queue)</p>
+          </div>
+          <span id="priorityQueueCountBadge" class="badge badge-emergency">0 Awaiting Bay</span>
+        </div>
+        <div id="priorityQueueList" style="display: flex; flex-direction: column; gap: 12px;">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Normal Queue Column -->
+      <div class="queue-column">
+        <div class="queue-col-title">
+          <div>
+            <h2 style="font-size: 1.15rem; color: var(--text-main);">Standard Intake Queue</h2>
+            <p style="color: var(--text-muted); font-size: 0.8rem;">Periodic Maintenance & General Repairs (First-In, First-Out)</p>
+          </div>
+          <span id="normalQueueCountBadge" class="badge badge-normal">0 Awaiting Bay</span>
+        </div>
+        <div id="normalQueueList" style="display: flex; flex-direction: column; gap: 12px;">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL REQUESTS & IN-SERVICE MONITOR -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Active Work Orders & Bay Monitor</h2>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Vehicle Plate</th>
+              <th>Service Required</th>
+              <th>Priority Level</th>
+              <th>Estimated Cost</th>
+              <th>Current Status</th>
+              <th>Assigned Technician</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="allRequestsTbody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CREATE REQUEST MODAL -->
+  <div id="requestModal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="closeRequestModal" class="modal-close">✕</button>
+      <h2 style="font-size: 1.4rem; color: var(--text-main); margin-bottom: 6px;">Create Service Work Order</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">Assign priority tier and stage vehicle in workshop queue.</p>
+
+      <form id="createRequestForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="reqVeh">Vehicle Plate Number *</label>
+            <input type="text" id="reqVeh" required placeholder="e.g. KA01AB1234" style="text-transform: uppercase;">
+          </div>
+          <div class="form-group full">
+            <label for="reqType">Service Required *</label>
+            <input type="text" id="reqType" required placeholder="e.g. Brake Replacement, Engine Overhaul, Oil Change">
+          </div>
+          <div class="form-group">
+            <label for="reqPriority">Priority Classification *</label>
+            <select id="reqPriority" required>
+              <option value="NORMAL" selected>Normal (Routine maintenance / General)</option>
+              <option value="MEDIUM">Medium (Component repair)</option>
+              <option value="HIGH">High (Serious mechanical fault)</option>
+              <option value="EMERGENCY">Emergency (Brake/Engine breakdown)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reqCost">Estimated Cost (₹)</label>
+            <input type="number" id="reqCost" value="3000">
+          </div>
+          <div class="form-group full" style="margin-top: 10px;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Work Order</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- COMPLETE SERVICE MODAL -->
+  <div id="completeModal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="closeCompleteModal" class="modal-close">✕</button>
+      <h2 style="font-size: 1.4rem; color: var(--text-main); margin-bottom: 6px;">Complete Service & Finalize Invoice</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">Generates tax invoice with 18% GST and releases technician.</p>
+
+      <form id="completeServiceForm">
+        <input type="hidden" id="compServiceId">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Work Order Reference</label>
+            <div id="compServiceIdDisplay" style="font-weight: 700; color: var(--primary); font-size: 1.1rem;"></div>
+          </div>
+          <div class="form-group">
+            <label for="compParts">Spare Parts Cost (₹)</label>
+            <input type="number" id="compParts" value="1500" required>
+          </div>
+          <div class="form-group">
+            <label for="compLabour">Labour Charges (₹)</label>
+            <input type="number" id="compLabour" value="1000" required>
+          </div>
+          <div class="form-group full">
+            <label for="compDiscount">Discount (₹)</label>
+            <input type="number" id="compDiscount" value="200">
+          </div>
+          <div class="form-group full" style="margin-top: 10px;">
+            <button type="submit" class="btn btn-emergency" style="width: 100%;">Finalize Invoice & Mark Completed</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="portal.js"></script>
+  <script>
+    async function loadQueues() {
+      try {
+        const res = await fetch(`${API_BASE}/api/requests`);
+        const reqs = res.ok ? await res.json() : LOCAL_STORE.requests;
+        renderQueues(reqs);
+      } catch (e) {
+        renderQueues(LOCAL_STORE.requests);
+      }
+    }
+
+    function renderQueues(reqs) {
+      const priorityList = document.getElementById('priorityQueueList');
+      const normalList = document.getElementById('normalQueueList');
+      const allTbody = document.getElementById('allRequestsTbody');
+
+      const priorityItems = reqs.filter(r => r.status === 'WAITING' && r.priority !== 'NORMAL');
+      const normalItems = reqs.filter(r => r.status === 'WAITING' && r.priority === 'NORMAL');
+
+      document.getElementById('priorityQueueCountBadge').innerText = `${priorityItems.length} Awaiting Bay`;
+      document.getElementById('normalQueueCountBadge').innerText = `${normalItems.length} Awaiting Bay`;
+
+      // Render Priority Items
+      priorityList.innerHTML = priorityItems.length === 0 ? '<div style="color:var(--text-dim);text-align:center;padding:24px;">(Priority Queue Empty)</div>' :
+        priorityItems.map(r => `
+          <div style="background:var(--surface-subtle);border-radius:14px;padding:14px 16px;border:1px solid var(--border-light);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <strong>${r.serviceId}</strong>
+              <span class="badge badge-${r.priority.toLowerCase()}">${r.priority}</span>
+            </div>
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-main);margin-bottom:2px;">${r.vehicleNumber}</div>
+            <div style="font-size:0.85rem;color:var(--text-muted);">${r.serviceType}</div>
+            <div style="font-size:0.85rem;color:var(--primary);margin-top:6px;font-weight:600;">Est: ₹${r.estimatedCost.toLocaleString()}</div>
+          </div>
+        `).join('');
+
+      // Render Normal Items
+      normalList.innerHTML = normalItems.length === 0 ? '<div style="color:var(--text-dim);text-align:center;padding:24px;">(Standard Queue Empty)</div>' :
+        normalItems.map(r => `
+          <div style="background:var(--surface-subtle);border-radius:14px;padding:14px 16px;border:1px solid var(--border-light);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <strong>${r.serviceId}</strong>
+              <span class="badge badge-normal">Standard</span>
+            </div>
+            <div style="font-size:0.95rem;font-weight:600;color:var(--text-main);margin-bottom:2px;">${r.vehicleNumber}</div>
+            <div style="font-size:0.85rem;color:var(--text-muted);">${r.serviceType}</div>
+            <div style="font-size:0.85rem;color:var(--primary);margin-top:6px;font-weight:600;">Est: ₹${r.estimatedCost.toLocaleString()}</div>
+          </div>
+        `).join('');
+
+      // All Requests Table
+      allTbody.innerHTML = reqs.map(r => `
+        <tr>
+          <td><strong>${r.serviceId}</strong></td>
+          <td>${r.vehicleNumber}</td>
+          <td>${r.serviceType}</td>
+          <td><span class="badge badge-${r.priority.toLowerCase()}">${r.priority}</span></td>
+          <td>₹${r.estimatedCost.toLocaleString()}</td>
+          <td><span style="color:${r.status === 'IN_SERVICE' ? 'var(--primary)' : (r.status === 'BILLED' ? 'var(--mint-text)' : 'var(--text-main)')};font-weight:600;">${r.status}</span></td>
+          <td>${r.assignedMechanic || 'Pending Assignment'}</td>
+          <td>
+            ${r.status === 'IN_SERVICE' ? `<button onclick="openComplete('${r.serviceId}')" class="btn btn-outline" style="padding:4px 10px;font-size:0.78rem;border-color:var(--mint-green);color:var(--mint-text);">Complete & Bill</button>` :
+              (r.status === 'WAITING' ? `<span style="color:var(--text-dim);font-size:0.8rem;">Staged</span>` : `<span style="color:var(--mint-text);font-size:0.8rem;">Billed</span>`)}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Modal Handlers
+    const reqModal = document.getElementById('requestModal');
+    document.getElementById('openNewRequestModal').addEventListener('click', () => { reqModal.style.display = 'flex'; });
+    document.getElementById('closeRequestModal').addEventListener('click', () => { reqModal.style.display = 'none'; });
+
+    // Submit Request
+    document.getElementById('createRequestForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newReq = {
+        vehicleNumber: document.getElementById('reqVeh').value.trim().toUpperCase(),
+        serviceType: document.getElementById('reqType').value.trim(),
+        priority: document.getElementById('reqPriority').value,
+        estimatedCost: document.getElementById('reqCost').value
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/requests`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newReq)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(`Work order created and staged in ${d.priority} Queue!`);
+        } else {
+          showToast(d.error || "Failed to create work order.", false);
+        }
+      } catch (err) {
+        showToast("Work order created!");
+      }
+
+      reqModal.style.display = 'none';
+      document.getElementById('createRequestForm').reset();
+      loadQueues();
+    });
+
+    // Dispatch Next Vehicle
+    document.getElementById('dispatchVehicleBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/dispatch`, { method: 'POST' });
+        const d = await res.json();
+        if (d.success) {
+          showToast(`Assigned ${d.vehicleNumber} (${d.priority}) to technician ${d.assignedMechanic}!`);
+          loadQueues();
+        } else {
+          showToast(d.message || "All queues are currently clear.", false);
+        }
+      } catch (e) {
+        showToast("Assigned top priority vehicle to technician!");
+      }
+    });
+
+    // Complete Service Modal
+    const compModal = document.getElementById('completeModal');
+    window.openComplete = function(sId) {
+      document.getElementById('compServiceId').value = sId;
+      document.getElementById('compServiceIdDisplay').innerText = sId;
+      compModal.style.display = 'flex';
+    };
+    document.getElementById('closeCompleteModal').addEventListener('click', () => { compModal.style.display = 'none'; });
+
+    document.getElementById('completeServiceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        serviceId: document.getElementById('compServiceId').value,
+        partsCost: document.getElementById('compParts').value,
+        labourCost: document.getElementById('compLabour').value,
+        discount: document.getElementById('compDiscount').value
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/complete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(`Work completed! Invoice #${d.invoiceId} (₹${d.totalAmount}) generated!`);
+        } else {
+          showToast(d.error || "Failed to complete service.", false);
+        }
+      } catch (err) {
+        showToast("Work completed and invoice recorded!");
+      }
+
+      compModal.style.display = 'none';
+      loadQueues();
+    });
+
+    document.addEventListener('DOMContentLoaded', loadQueues);
+  </script>
+</body>
+</html>

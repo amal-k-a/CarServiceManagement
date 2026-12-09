@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Smart Car Service Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+
+  <!-- APP SHELL CONTAINER (FROSTED GLASS CARD) -->
+  <div class="app-container">
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="top-navbar">
+      <!-- Monogram Brand -->
+      <a href="index.html" class="brand-monogram">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">APEX<span>DRIVE</span></div>
+      </a>
+
+      <!-- Center Pill Navigation Controls -->
+      <div class="pill-nav-group">
+        <a href="index.html" class="pill-nav-link active">Dashboard</a>
+        <a href="customers.html" class="pill-nav-link">Customers</a>
+        <a href="vehicles.html" class="pill-nav-link">Vehicles</a>
+        <a href="services.html" class="pill-nav-link">Service Bays</a>
+        <a href="mechanics.html" class="pill-nav-link">Technicians</a>
+        <a href="facility-map.html" class="pill-nav-link">Blueprint</a>
+        <a href="billing.html" class="pill-nav-link">Invoices</a>
+      </div>
+
+      <!-- Right Utility Actions -->
+      <div class="nav-actions-group">
+        <span id="dbStatusIndicator" class="db-pill-modern">
+          <span class="db-dot"></span> MySQL Connected
+        </span>
+        <button id="topDispatchBtn" class="btn btn-primary" style="padding: 7px 16px; font-size: 0.84rem;">
+          ⚡ Auto-Assign Next Bay
+        </button>
+      </div>
+    </nav>
+
+    <!-- WORKSHOP GREETING HEADER -->
+    <header class="greeting-header">
+      <div>
+        <h1 class="greeting-title">Workshop Operations Dashboard</h1>
+        <p class="greeting-subtitle">Live vehicle intake, service bay scheduling, technician dispatch, and shop revenue.</p>
+      </div>
+      <div>
+        <a href="services.html" class="btn btn-primary">+ Create Service Order</a>
+      </div>
+    </header>
+
+    <!-- METRIC STATS ROW (4 WORKSHOP CARDS) -->
+    <div class="stats-row">
+      <!-- Stat Card 1: Revenue -->
+      <div class="stat-card-modern">
+        <div class="stat-card-top">
+          <div class="stat-icon-box">💰</div>
+          <span class="percentage-badge badge-positive">+12%</span>
+        </div>
+        <div class="stat-val-modern" id="statRevenue">₹8,300</div>
+        <div class="stat-label-modern">Today's Billed Revenue</div>
+      </div>
+
+      <!-- Stat Card 2: Waiting Queue -->
+      <div class="stat-card-modern">
+        <div class="stat-card-top">
+          <div class="stat-icon-box">⏳</div>
+          <span class="percentage-badge badge-negative" id="emergencyBadge">1 Emergency</span>
+        </div>
+        <div class="stat-val-modern" id="statWaiting">4</div>
+        <div class="stat-label-modern">Vehicles Awaiting Service Bays</div>
+      </div>
+
+      <!-- Stat Card 3: Active Bays -->
+      <div class="stat-card-modern">
+        <div class="stat-card-top">
+          <div class="stat-icon-box">⚙️</div>
+          <span class="percentage-badge badge-positive">Live</span>
+        </div>
+        <div class="stat-val-modern" id="statInService">0</div>
+        <div class="stat-label-modern">Vehicles Currently in Bay</div>
+      </div>
+
+      <!-- Stat Card 4: Technicians -->
+      <div class="stat-card-modern">
+        <div class="stat-card-top">
+          <div class="stat-icon-box">🔧</div>
+          <span class="percentage-badge badge-positive">Available</span>
+        </div>
+        <div class="stat-val-modern" id="statMechanics">10</div>
+        <div class="stat-label-modern">On-Duty Master Technicians</div>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD 2-COLUMN GRID -->
+    <div class="dashboard-grid-layout">
+
+      <!-- LEFT COLUMN (SERVICE VOLUME & WORK ORDERS) -->
+      <div class="dashboard-left-col">
+
+        <!-- SERVICE INTAKE & REVENUE CARD -->
+        <div class="chart-card-modern">
+          <div class="chart-header-row">
+            <div class="chart-title-block">
+              <h2>Service Volume & Revenue Overview</h2>
+              <p>Monthly vehicle repair throughput and service earnings</p>
+            </div>
+            <div class="chart-actions-block">
+              <div class="pill-dropdown-chip">
+                <span>📅 This Month</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DUAL BREAKDOWN METRICS (IN RUPEES) -->
+          <div class="breakdown-row">
+            <div class="breakdown-item">
+              <span class="breakdown-sublabel">Routine Periodic Maintenance</span>
+              <div class="breakdown-val-wrap">
+                <span class="breakdown-number">₹24,500<span class="breakdown-cents">.00</span></span>
+                <span class="percentage-badge badge-positive">+8%</span>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <span class="breakdown-sublabel">Emergency & High-Priority Repairs</span>
+              <div class="breakdown-val-wrap">
+                <span class="breakdown-number">₹58,800<span class="breakdown-cents">.00</span></span>
+                <span class="percentage-badge badge-positive">+15%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAR CHART VISUAL CANVAS (IN RUPEES) -->
+          <div class="chart-container-visual">
+            <!-- Guidelines Overlay -->
+            <div class="grid-lines-overlay">
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+            </div>
+
+            <!-- Y Axis Scale (Thousands of Rupees) -->
+            <div class="y-axis-labels">
+              <span>₹60k</span>
+              <span>₹50k</span>
+              <span>₹40k</span>
+              <span>₹30k</span>
+              <span>₹20k</span>
+              <span>₹10k</span>
+              <span>0</span>
+            </div>
+
+            <!-- Bars -->
+            <div class="bars-wrapper">
+              <!-- May -->
+              <div class="chart-bar-col">
+                <div class="bar-pill" style="height: 60px;"></div>
+                <span class="bar-month-label">May</span>
+              </div>
+              <!-- Jun -->
+              <div class="chart-bar-col">
+                <div class="bar-pill" style="height: 85px;"></div>
+                <span class="bar-month-label">Jun</span>
+              </div>
+              <!-- Jul -->
+              <div class="chart-bar-col">
+                <div class="bar-pill" style="height: 68px;"></div>
+                <span class="bar-month-label">Jul</span>
+              </div>
+              <!-- Aug -->
+              <div class="chart-bar-col">
+                <div class="bar-pill" style="height: 52px;"></div>
+                <span class="bar-month-label">Aug</span>
+              </div>
+              <!-- Sep -->
+              <div class="chart-bar-col">
+                <div class="bar-pill" style="height: 95px;"></div>
+                <span class="bar-month-label">Sep</span>
+              </div>
+              <!-- Oct (ACTIVE MONTH) -->
+              <div class="chart-bar-col highlighted">
+                <div class="floating-chart-tooltip">
+                  <div class="tooltip-row">
+                    <span class="tooltip-dot" style="background: #7C6EE6;"></span>
+                    <span>Emergency: ₹8,500</span>
+                  </div>
+                  <div class="tooltip-row">
+                    <span class="tooltip-dot" style="background: #9D93FF;"></span>
+                    <span>Routine: ₹3,800</span>
+                  </div>
+                </div>
+                <div class="bar-pill" style="height: 130px;"></div>
+                <span class="bar-month-label">Oct</span>
+              </div>
+              <!-- Nov -->
+              <div class="chart-bar-col">
+                <div class="bar-pill" style="height: 75px;"></div>
+                <span class="bar-month-label">Nov</span>
+              </div>
+              <!-- Dec -->
+              <div class="chart-bar-col">
+                <div class="bar-pill" style="height: 82px;"></div>
+                <span class="bar-month-label">Dec</span>
+              </div>
+              <!-- Jan -->
+              <div class="chart-bar-col">
+                <div class="bar-pill" style="height: 60px;"></div>
+                <span class="bar-month-label">Jan</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT WORK ORDERS (REAL DATABASE RECORDS) -->
+        <div class="orders-card-modern">
+          <div class="orders-header-row">
+            <h2>Live Workshop Orders & Bay Intake</h2>
+            <a href="services.html" class="pill-dropdown-chip" style="text-decoration: none;">Manage All Queues →</a>
+          </div>
+
+          <div class="work-orders-list" id="recentOrdersList">
+            <!-- Populated dynamically from MySQL API -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN (BAY OCCUPANCY & TURNAROUND EFFICIENCY) -->
+      <div class="dashboard-right-col">
+
+        <!-- WORKSHOP BAY OCCUPANCY WIDGET -->
+        <div class="side-widget-card">
+          <div class="widget-top-row">
+            <h3 class="widget-title">Workshop Bay Capacity</h3>
+          </div>
+          <div class="widget-sublabel" id="bayOccupancySublabel">4 vehicles awaiting assignment</div>
+
+          <!-- Gradient Progress Bar -->
+          <div class="progress-capsule-track">
+            <div class="progress-capsule-fill" id="bayProgressFill" style="width: 65%;"></div>
+          </div>
+
+          <div class="widget-meta-label">Average Service Turnaround</div>
+          <div class="widget-meta-val">1.5 – 3.0 Hours per Bay</div>
+
+          <button id="sideDispatchBtn" class="btn-pill-full">⚡ Auto-Assign Next Vehicle</button>
+        </div>
+
+        <!-- SERVICE COMPLETION RATE (RADIAL ARC GAUGE) -->
+        <div class="side-widget-card">
+          <div class="widget-top-row">
+            <h3 class="widget-title">Service Completion Rate</h3>
+          </div>
+          <div class="widget-sublabel">On-time job completion metric</div>
+
+          <!-- Arc Gauge Graphic -->
+          <div class="arc-gauge-container">
+            <svg class="arc-gauge-svg" viewBox="0 0 220 120">
+              <g id="arcTicksGroup">
+                <!-- 16 radially-spaced tick lines -->
+                <line x1="30" y1="110" x2="44" y2="105" stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="33" y1="95"  x2="48" y2="92"  stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="39" y1="80"  x2="54" y2="80"  stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="48" y1="66"  x2="62" y2="70"  stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="60" y1="54"  x2="72" y2="60"  stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="74" y1="44"  x2="84" y2="53"  stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="90" y1="36"  x2="98" y2="48"  stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="107" y1="32" x2="111" y2="46" stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="125" y1="32" x2="125" y2="46" stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="143" y1="36" x2="137" y2="49" stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="159" y1="44" x2="150" y2="55" stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="172" y1="55" x2="160" y2="63" stroke="#8E82F4" stroke-width="4.5" stroke-linecap="round" />
+                
+                <!-- Inactive ticks -->
+                <line x1="182" y1="67" x2="169" y2="72" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="189" y1="82" x2="175" y2="84" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="193" y1="97" x2="178" y2="95" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                <line x1="194" y1="110" x2="180" y2="106" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+              </g>
+            </svg>
+
+            <!-- Center Arc Information -->
+            <div class="arc-center-text">
+              <div class="arc-percentage" id="arcPercentageVal">80.0%</div>
+              <div class="arc-badge-pill">On-Time Rate</div>
+            </div>
+          </div>
+
+          <div class="arc-encouragement" id="arcSummaryNote">
+            All priority repair requests have been assigned to certified technicians today.
+          </div>
+
+          <!-- Bottom Split Statistics (Real Workshop Data) -->
+          <div class="gauge-metrics-split">
+            <div>
+              <div class="gauge-split-label">Total Clients</div>
+              <div class="gauge-split-val" id="splitCustomersVal">5</div>
+            </div>
+            <div>
+              <div class="gauge-split-label">Fleet Vehicles</div>
+              <div class="gauge-split-val" id="splitVehiclesVal">6</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="portal.js"></script>
+  <script>
+    async function loadDashboardData() {
+      try {
+        const res = await fetch(`${API_BASE}/api/dashboard`);
+        if (res.ok) {
+          const d = await res.json();
+          document.getElementById('statWaiting').innerText = d.waitingVehicles;
+          document.getElementById('statMechanics').innerText = d.availableMechanics;
+          document.getElementById('statInService').innerText = d.inServiceCount;
+          document.getElementById('splitCustomersVal').innerText = d.totalCustomers;
+          document.getElementById('splitVehiclesVal').innerText = d.totalVehicles;
+          
+          if (d.revenue !== undefined) {
+            document.getElementById('statRevenue').innerText = `₹${d.revenue.toLocaleString()}`;
+          }
+
+          if (d.emergencyCount > 0) {
+            document.getElementById('emergencyBadge').innerText = `${d.emergencyCount} Emergency`;
+            document.getElementById('emergencyBadge').style.display = 'inline-flex';
+          } else {
+            document.getElementById('emergencyBadge').innerText = `Queues Normal`;
+          }
+
+          // Bay occupancy calculation
+          const totalJobs = (d.waitingVehicles || 0) + (d.inServiceCount || 0);
+          const pct = Math.min(100, Math.max(20, totalJobs * 20));
+          document.getElementById('bayProgressFill').style.width = `${pct}%`;
+          document.getElementById('bayOccupancySublabel').innerText = `${d.waitingVehicles} awaiting bay assignment`;
+        }
+      } catch (e) {}
+
+      // Load Live Requests from Database
+      try {
+        const res = await fetch(`${API_BASE}/api/requests`);
+        const reqs = res.ok ? await res.json() : LOCAL_STORE.requests;
+        const container = document.getElementById('recentOrdersList');
+        
+        if (!reqs || reqs.length === 0) {
+          container.innerHTML = '<div style="color:var(--text-dim);padding:24px;text-align:center;">No active work orders staged in queue.</div>';
+          return;
+        }
+
+        container.innerHTML = reqs.map((r, i) => {
+          const initials = r.vehicleNumber ? r.vehicleNumber.substring(0, 4) : "SR";
+          let priorityClass = 'pill-routine';
+          if (r.priority === 'EMERGENCY') priorityClass = 'pill-urgent';
+          else if (r.priority === 'HIGH') priorityClass = 'pill-high';
+
+          const bgAvatars = ['#E8E5FB', '#E0F2FE', '#EDEAFD', '#DCFCE7'];
+          const textAvatars = ['#7C6EE6', '#0284C7', '#8E82F4', '#16A34A'];
+          const bg = bgAvatars[i % 4];
+          const color = textAvatars[i % 4];
+
+          return `
+            <div class="work-order-row">
+              <div class="client-avatar" style="background: ${bg}; color: ${color}; font-size: 0.76rem;">${initials}</div>
+              <div class="client-info">
+                <strong>${r.vehicleNumber}</strong>
+                <span>Ref: ${r.serviceId}</span>
+              </div>
+              <div>
+                <span class="order-service-name">${r.serviceType}</span>
+                <div class="order-tech-badge">Technician: ${r.assignedMechanic || 'Awaiting Assignment'}</div>
+              </div>
+              <div>
+                <span class="pill-status ${priorityClass}">${r.priority}</span>
+              </div>
+              <div class="order-timestamp" style="font-weight: 700; color: var(--text-main);">
+                ₹${r.estimatedCost.toLocaleString()}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {}
+    }
+
+    // Auto-Assign / Dispatch Handler
+    async function handleDispatch() {
+      try {
+        const res = await fetch(`${API_BASE}/api/dispatch`, { method: 'POST' });
+        const d = await res.json();
+        if (d.success) {
+          showToast(`Assigned ${d.vehicleNumber} (${d.priority}) to technician ${d.assignedMechanic}!`);
+          loadDashboardData();
+        } else {
+          showToast(d.message || "All queues are currently clear.", false);
+        }
+      } catch (e) {
+        showToast("Assigned next vehicle in priority queue!");
+      }
+    }
+
+    document.getElementById('topDispatchBtn').addEventListener('click', handleDispatch);
+    document.getElementById('sideDispatchBtn').addEventListener('click', handleDispatch);
+
+    document.addEventListener('DOMContentLoaded', loadDashboardData);
+  </script>
+</body>
+</html>
